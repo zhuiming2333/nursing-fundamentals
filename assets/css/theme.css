@@ -1,0 +1,41 @@
+/* ===== 主题变量：纸感 · 朱墨 ===== */
+:root{
+  --paper:#f5f1e8;
+  --paper-2:#fffdf7;
+  --paper-3:#efe9dc;
+  --ink:#1b1916;
+  --ink-2:#4c463c;
+  --ink-3:#8b8377;
+  --line:#e3dbcb;
+  --line-soft:#ece6d9;
+  --accent:#a43a26;
+  --accent-ink:#8c2f1e;
+  --accent-wash:rgba(164,58,38,.06);
+  --green:#2f5b4c;
+  --green-wash:rgba(47,91,76,.08);
+  --gold:#a97c2c;
+  --shadow:0 1px 2px rgba(60,45,20,.05), 0 8px 26px -18px rgba(60,45,20,.35);
+  --shadow-lift:0 2px 4px rgba(60,45,20,.06), 0 18px 40px -22px rgba(60,45,20,.45);
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --r:14px;
+}
+html[data-theme="dark"]{
+  --paper:#141310;
+  --paper-2:#1c1a16;
+  --paper-3:#242119;
+  --ink:#ece6d9;
+  --ink-2:#b7ae9e;
+  --ink-3:#8a8274;
+  --line:#332e25;
+  --line-soft:#2a261f;
+  --accent:#d8694d;
+  --accent-ink:#e8876c;
+  --accent-wash:rgba(216,105,77,.09);
+  --green:#6fae97;
+  --green-wash:rgba(111,174,151,.1);
+  --gold:#c9a15c;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.8);
+  --shadow-lift:0 2px 6px rgba(0,0,0,.45), 0 22px 44px -24px rgba(0,0,0,.9);
+}

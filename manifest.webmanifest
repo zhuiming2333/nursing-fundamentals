@@ -1,0 +1,19 @@
+{
+  "name": "护理学导论 · 学习站",
+  "short_name": "护理导论",
+  "description": "10 章 119 个考点的知识型记忆系统",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#a43a26",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
