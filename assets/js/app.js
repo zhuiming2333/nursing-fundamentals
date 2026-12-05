@@ -170,7 +170,7 @@
     h.push('<div class="note" style="border-style:solid;border-radius:12px;padding:16px 18px;background:var(--paper-2);box-shadow:var(--shadow)">');
     h.push('<b style="color:var(--ink)">① 读懂</b> 进任意一章，把考点卡从头看一遍，重点看「为什么」和「例子」——理解过的内容，记得住。<br>');
     h.push('<b style="color:var(--ink)">② 复习</b> 每天点「今日复习」，按记忆情况三档打分。说「记得」的会越推越远，说「不记得」的当天再来一遍。<br>');
-    h.push('<b style="color:var(--ink)">③ 练习</b> 选择题、填空题、简答题各刷一轮，错题自动进复习队列。');
+    h.push('<b style="color:var(--ink)">③ 练习</b> 选择题、填空题、简答题各刷一轮，做错的当场看解析，记下来的再回卡片补。');
     h.push('</div>');
     return h.join('');
   }
@@ -328,7 +328,7 @@
     if (QZ.i >= set.length) {
       var acc = QZ.done ? Math.round(QZ.ok / QZ.done * 100) : 0;
       h.push('<div class="qbox"><div class="empty" style="padding:20px 0"><div class="big">' + (acc >= 80 ? '✓' : '·') + '</div><h3>这一组做完了</h3><p>答对 ' + QZ.ok + ' / ' + QZ.done + '　正确率 ' + acc + '%</p>');
-      h.push('<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary" data-act="restart">再刷一遍</button><button class="btn" data-act="go" data-arg="/review">去复习错题</button></div></div></div>');
+      h.push('<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary" data-act="restart">再刷一遍</button><button class="btn" data-act="go" data-arg="/review">去今日复习</button></div></div></div>');
       return h.join('');
     }
     var q = set[QZ.i];

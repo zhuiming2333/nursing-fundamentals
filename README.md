@@ -2,6 +2,8 @@
 
 把《护理学导论》十个章节的重点，做成一个能反复过、能记住的静态网站。纯前端，不用装任何东西，也不用联网（数据都在本地）。
 
+**在线地址：<https://zhuiming2333.github.io/nursing-fundamentals/>** —— 手机浏览器直接打开就能用，进度存在各自手机里。
+
 打开方式：双击 `index.html`，或者把整个文件夹扔到任意静态服务器上。
 
 ## 里面有什么
@@ -37,3 +39,9 @@ Windows 上也可以直接双击 `start.bat`。
 ## 说明
 
 内容整理自课程重点笔记，供复习用；教材版本之间口径有差异的地方（比如影响健康的因素里哪一类占首位），以自己老师的课件为准。
+
+## 内容怎么改
+
+1. 改 `src/chapters/cN.json`（题目）或 `src/authored/part-*.json`（考点卡与串讲）或 `src/ref.json`（辨析表与口诀）
+2. 跑 `node build.mjs`，它会把三处合并成 `assets/js/data/nursing.js`，并检查缺卡、重复 id、模板腔
+3. 提交推送到 main，GitHub Pages 会自动重建（大约 1 分钟）
