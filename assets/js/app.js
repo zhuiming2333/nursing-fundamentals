@@ -139,6 +139,7 @@
     h.push('<div class="eyebrow">知识型记忆系统 · 10 章 · ' + total + ' 个考点</div>');
     h.push('<h1 class="hero">把这一门课，<em>背成自己的</em></h1>');
     h.push('<p class="lede">每个考点拆成五块：一句话说清是什么、为什么是这样、一个具体场面、一个记忆钩子、考场怎么踩分。先读懂，再靠间隔重复刷到不忘，最后用练习验伤。</p>');
+    h.push('<button class="sprint" data-act="go" data-arg="/crash"><span class="sk">考前冲刺</span><span class="st">119 条考点，一遍扫完</span><span class="sa">→</span></button>');
     h.push('<div class="stats">');
     h.push('<div class="stat"><b>' + total + '</b><span>考点总数</span></div>');
     h.push('<div class="stat"><b>' + m + '</b><span>已掌握</span></div>');
@@ -184,7 +185,7 @@
     var h = [];
     h.push('<button class="back" data-act="go" data-arg="/home">← 全部章节</button>');
     h.push('<div class="chhead"><h1>' + chapNo(cid) + '　' + esc(ch.title) + '</h1></div>');
-    h.push('<div class="chsub"><span>' + list.length + ' 个考点</span><span>已掌握 ' + mm + '</span><span>可读讲解 <a data-act="go" data-arg="/lecture/' + cid + '" style="border-bottom:1px solid var(--line)">本章串讲 →</a></span></div>');
+    h.push('<div class="chsub"><span>' + list.length + ' 个考点</span><span>已掌握 ' + mm + '</span><span><a data-act="go" data-arg="/crash/' + cid + '" style="border-bottom:1px solid var(--line)">只看这章考点 →</a></span><span>可读讲解 <a data-act="go" data-arg="/lecture/' + cid + '" style="border-bottom:1px solid var(--line)">本章串讲 →</a></span></div>');
     h.push('<div class="klist">');
     list.forEach(function (c, i) {
       var s = st(c.id);
@@ -308,6 +309,7 @@
 
   /* ---------- 练习 ---------- */
   var QZ = { mode: 'mcq', i: 0, answered: false, ok: 0, done: 0, wrong: [] };
+  var CR = { open: {}, all: false };
   function qset() {
     if (QZ.mode === 'mcq') return QUIZ;
     if (QZ.mode === 'fill') return FILL;
@@ -408,6 +410,51 @@
     return h.join('');
   }
 
+  /* ---------- 考前冲刺 ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function viewCrash(cid) {
+    var list = cid ? [CHOF[cid]] : CHAPTERS.map(function (ch) { return CHOF[ch.id]; });
+    var total = 0;
+    CHAPTERS.forEach(function (ch) { total += CHOF[ch.id].cards.length; });
+    var h = [];
+    h.push('<div class="eyebrow">考前冲刺 · 只看考点</div>');
+    h.push('<h1 class="hero" style="font-size:clamp(24px,4.4vw,32px);margin-bottom:6px">' + (cid ? esc(chTitle(cid)) : '一百一十九条，一遍扫完') + '</h1>');
+    h.push('<p class="lede" style="margin-bottom:18px">每行就是一条考点：前一句是它到底是什么，后面跟的是要背的关键词。想细看再点开——为什么这么讲、病房里什么样、考场怎么答，都还在。</p>');
+    h.push('<div class="cseg">');
+    h.push('<button class="' + (cid ? '' : 'on') + '" data-act="go" data-arg="/crash">全部</button>');
+    CHAPTERS.forEach(function (ch) {
+      h.push('<button class="' + (cid === ch.id ? 'on' : '') + '" data-act="go" data-arg="/crash/' + ch.id + '">' + chapNo(ch.id) + '</button>');
+    });
+    h.push('</div>');
+    h.push('<div class="crbar"><button class="btn" data-act="crashall" style="height:32px;font-size:12.5px">' + (CR.all ? '全部收起' : '全部展开') + '</button><span>' + total + ' 条 · 点一行可单独展开</span></div>');
+    list.forEach(function (ch) {
+      var cards = ch.cards;
+      h.push('<div class="crh"><span class="cn">' + chapNo(ch.id) + '</span><h2>' + esc(ch.title) + '</h2><i></i><span>' + cards.length + ' 条</span></div>');
+      cards.forEach(function (c, i) {
+        var open = !!CR.open[c.id];
+        h.push('<div class="cw">');
+        h.push('<button class="cr' + (open ? ' open' : '') + '" data-act="crash" data-arg="' + c.id + '">');
+        h.push('<span class="ci">' + pad2(i + 1) + '</span>');
+        h.push('<span class="cb"><span class="cq">' + esc(c.one || c.title || c.q) + '</span>');
+        if (c.pts && c.pts.length) h.push('<span class="ck">' + c.pts.map(esc).join(' · ') + '</span>');
+        h.push('</span><span class="cx">' + (open ? '▴' : '▾') + '</span></button>');
+        if (open) {
+          h.push('<div class="crx">');
+          h.push('<p><b>题目</b>' + esc(c.q) + '</p>');
+          if (c.why) h.push('<p><b>为什么</b>' + esc(c.why) + '</p>');
+          if (c.eg) h.push('<p><b>场面</b>' + esc(c.eg) + '</p>');
+          if (c.hook) h.push('<p><b>钩子</b>' + esc(c.hook) + '</p>');
+          if (c.exam) h.push('<p><b>考场</b>' + esc(c.exam) + '</p>');
+          h.push('<a data-act="go" data-arg="/k/' + c.id + '">完整卡片、打分 →</a>');
+          h.push('</div>');
+        }
+        h.push('</div>');
+      });
+    });
+    h.push('<div class="note" style="margin-top:28px">扫完了还发慌：去「速查」过一遍 12 张辨析表（三阶段、四种理论、三级预防、文化休克这几张最容易混），再拿「练习」做十道选择找手感。</div>');
+    return h.join('');
+  }
+
   /* ---------- 速查 ---------- */
   function viewRef() {
     var h = [];
@@ -504,11 +551,12 @@
     else if (parts[0] === 'review') out = viewReview();
     else if (parts[0] === 'quiz') out = viewQuiz();
     else if (parts[0] === 'lecture') out = viewLecture(parts[1]);
+    else if (parts[0] === 'crash') out = viewCrash(parts[1]);
     else if (parts[0] === 'ref') out = viewRef();
     else out = viewHome();
     view.innerHTML = out;
     paintTop(); paintTabs(r);
-    document.title = '护理学导论 · ' + ({ home: '读懂考点', review: '今日复习', quiz: '练习', lecture: '章末串讲', ref: '速查' }[parts[0]] || '学习站');
+    document.title = '护理学导论 · ' + ({ home: '读懂考点', review: '今日复习', quiz: '练习', crash: '考前冲刺', lecture: '章末串讲', ref: '速查' }[parts[0]] || '学习站');
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     var cur = ALL.find(function (c) { return r.indexOf('/k/' + c.id) === 0; });
     if (cur) { S.last = { id: cur.id, t: Date.now() }; save(); }
@@ -523,6 +571,13 @@
       var arg = el.getAttribute('data-arg');
 
       if (act === 'go') { go(arg); return; }
+
+      if (act === 'crash') { CR.open[arg] = !CR.open[arg]; render(); return; }
+      if (act === 'crashall') {
+        CR.all = !CR.all; CR.open = {};
+        if (CR.all) ALL.forEach(function (c) { CR.open[c.id] = true; });
+        render(); return;
+      }
 
       if (act === 'pt') {
         var id = arg, i = +el.getAttribute('data-i');

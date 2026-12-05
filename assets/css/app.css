@@ -254,6 +254,45 @@ html[data-theme="dark"] .mask{background:rgba(0,0,0,.62)}
   .cardtitle{font-size:19.5px}
   .sec p{font-size:14.5px;line-height:1.9}
 }
+
+/* ===== 考前冲刺 ===== */
+.sprint{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:13px 16px;margin:20px 0 28px;box-shadow:var(--shadow);transition:.18s}
+.sprint:hover{box-shadow:var(--shadow-lift);transform:translateY(-1px)}
+.sprint .sk{font-size:10.5px;letter-spacing:.2em;color:var(--accent);flex:0 0 auto}
+.sprint .st{font-family:var(--serif);font-size:17px;color:var(--ink);flex:1}
+.sprint .sa{color:var(--accent);font-size:15px;flex:0 0 auto}
+.cseg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:16px}
+.cseg::-webkit-scrollbar{display:none}
+.cseg button{flex:0 0 auto;padding:6px 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--ink-3);background:var(--paper-2);transition:.15s}
+.cseg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.crbar{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.crbar span{font-size:11.5px;color:var(--ink-3)}
+.crh{display:flex;align-items:baseline;gap:11px;margin:32px 0 4px}
+.crh .cn{font-family:var(--serif);font-size:12.5px;color:var(--accent);letter-spacing:.1em;flex:0 0 auto}
+.crh h2{font-family:var(--serif);font-size:18px;font-weight:600;margin:0;letter-spacing:.02em}
+.crh i{flex:1;height:1px;background:var(--line);font-style:normal}
+.crh span{font-size:11px;color:var(--ink-3);flex:0 0 auto}
+.cw{border-bottom:1px solid var(--line-soft)}
+.cr{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;padding:12px 2px 12px 0;background:none;transition:.14s}
+.cr:hover{padding-left:6px}
+.cr .ci{font-family:var(--serif);font-size:11px;color:var(--ink-3);width:19px;flex:0 0 auto;padding-top:4px;font-variant-numeric:tabular-nums}
+.cr .cb{flex:1;display:block}
+.cr .cq{display:block;font-size:14.5px;line-height:1.58;color:var(--ink)}
+.cr .ck{display:block;font-size:11.5px;line-height:1.55;color:var(--ink-3);margin-top:5px}
+.cr .cx{flex:0 0 auto;font-size:11px;color:var(--ink-3);padding-top:4px;width:12px;text-align:right}
+.cr.open .cx{color:var(--accent)}
+.cr.open .cq{color:var(--accent-ink)}
+.crx{padding:0 24px 15px 30px;font-size:12.8px;line-height:1.8;color:var(--ink-2)}
+.crx p{margin:0 0 7px}
+.crx b{font-size:10.5px;letter-spacing:.14em;color:var(--accent);margin-right:7px;font-weight:600}
+.crx a{display:inline-block;margin-top:2px;font-size:11.5px;color:var(--ink-3);border-bottom:1px solid var(--line)}
+@media(max-width:560px){
+  .crx{padding:0 6px 14px 30px}
+  .sprint .st{font-size:15.5px}
+  .tab{padding:11px 9px 13px;font-size:14px}
+  .tab.on::after{left:9px;right:9px}
+}
+
 @media print{
   .top,.tabs,.foot,.rate,.cardfoot{display:none}
   body{background:#fff}
