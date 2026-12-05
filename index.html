@@ -10,8 +10,8 @@
 <title>护理学导论 · 学习站</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a43a26'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' fill='%23f5f1e8' text-anchor='middle'%3E护%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/theme.css">
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261205c">
+<link rel="stylesheet" href="assets/css/app.css?v=20261205c">
 </head>
 <body>
 <header class="top">
@@ -50,18 +50,27 @@
 <main><div class="wrap" id="view"></div></main>
 
 <footer class="foot"><div class="wrap" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;width:100%">
-  <span>内容整理自课程重点笔记，仅供复习使用 · 十个章节 · 一百一十九个考点</span>
+  <span>内容整理自课程重点笔记，仅供复习使用 · 十个章节 · 一百一十九个考点 · 版本 20261205c</span>
   <span><a href="https://github.com/zhuiming2333/nursing-fundamentals" target="_blank" rel="noopener">GitHub</a></span>
 </div></footer>
 
 <div class="toast" id="toast"></div>
 
-<script src="assets/js/data/nursing.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data/nursing.js?v=20261205c"></script>
+<script src="assets/js/app.js?v=20261205c"></script>
 <script>
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   window.addEventListener('load', function () {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if (!('serviceWorker' in navigator)) return;
+    // 旧版 SW 是缓存优先，装过就会一直喂旧页面；新 SW 接管后自动刷新一次，用户不用手动清缓存。
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (sessionStorage.getItem('sw-reloaded') === '1') return;
+      sessionStorage.setItem('sw-reloaded', '1');
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(function (r) { r.update(); })
+      .catch(function () {});
   });
 }
 </script>
