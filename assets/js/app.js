@@ -70,6 +70,9 @@
     });
   });
 
+  var BYQUIZ = {};
+  QUIZ.forEach(function (q) { BYQUIZ[q.id] = q; });
+
   var IV = [0.007, 1, 3, 7, 16, 35];
   function st(id) {
     var c = S.srs[id];
@@ -326,6 +329,7 @@
     h.push('</div>');
 
     var set = qset();
+    h.push('<button class="drillbtn" data-act="go" data-arg="/drill"><span class="dk">刷题模式</span><span class="dt">随机连刷 ' + QUIZ.length + ' 道题，答错自动进错题本</span><span class="da">→</span></button>');
     if (!set.length) return h.join('') + '<div class="empty"><h3>这一组还没题目</h3></div>';
     if (QZ.i >= set.length) {
       var acc = QZ.done ? Math.round(QZ.ok / QZ.done * 100) : 0;
@@ -374,6 +378,124 @@
   }
   function norm(s) {
     return String(s || '').replace(/[\s　]/g, '').replace(/[，,。.；;、：:（）()「」『』""''/|]/g, '').toLowerCase();
+  }
+
+
+  /* ---------- 刷题模式 ---------- */
+  var DR = { on: false, list: [], i: 0, answered: false, pick: null, ok: 0, done: 0, wrong: [], size: 20, scop: 'all', only: false, tick: 0, lastOk: false };
+  function wrongIds() {
+    var w = S.wrong || {}, out = [];
+    for (var k in w) if (BYQUIZ[k]) out.push(k);
+    return out;
+  }
+  function drillPool() {
+    var pool = QUIZ.filter(function (q) {
+      if (DR.scop !== 'all' && q.ch !== DR.scop) return false;
+      if (DR.only && !(S.wrong && S.wrong[q.id])) return false;
+      return true;
+    });
+    return pool;
+  }
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function startDrill() {
+    var pool = shuffle(drillPool());
+    if (!pool.length) { toast('这一组还没有题'); return; }
+    if (DR.size > 0) pool = pool.slice(0, DR.size);
+    DR.list = pool; DR.i = 0; DR.ok = 0; DR.done = 0; DR.wrong = [];
+    DR.answered = false; DR.pick = null; DR.on = true; DR.tick++;
+    render();
+  }
+  function nextDrill() {
+    DR.tick++;
+    DR.i++; DR.answered = false; DR.pick = null;
+    render();
+  }
+  function drillSetup() {
+    var pool = drillPool(), n = pool.length;
+    var ids = wrongIds().length;
+    var h = [];
+    h.push('<div class="eyebrow">刷题模式</div>');
+    h.push('<h1 class="hero" style="font-size:clamp(24px,4.4vw,32px);margin-bottom:6px">一次刷到底</h1>');
+    h.push('<p class="lede" style="margin-bottom:20px">不按章节一题一题磨，直接从题库里抽题连刷：答完立刻进下一题，答错的自动进错题本，回头只刷错的那几道。</p>');
+    h.push('<div class="eyebrow" style="margin-bottom:8px">练哪几章</div>');
+    h.push('<div class="cseg">');
+    h.push('<button class="' + (DR.scop === 'all' ? 'on' : '') + '" data-act="dscope" data-arg="all">全部</button>');
+    CHAPTERS.forEach(function (ch) {
+      h.push('<button class="' + (DR.scop === ch.id ? 'on' : '') + '" data-act="dscope" data-arg="' + ch.id + '">' + chapNo(ch.id) + '</button>');
+    });
+    h.push('</div>');
+    h.push('<div class="eyebrow" style="margin:22px 0 8px">刷多少题</div>');
+    h.push('<div class="seg">');
+    [[20, '20 题'], [50, '50 题'], [0, '全部']].forEach(function (o) {
+      h.push('<button class="' + (DR.size === o[0] ? 'on' : '') + '" data-act="dsize" data-arg="' + o[0] + '">' + o[1] + '</button>');
+    });
+    h.push('</div>');
+    h.push('<button class="srow drillonly' + (DR.only ? ' on' : '') + '" data-act="donly"><span class="sl">只刷错题<i id="wn">错题本里现在有 ' + ids + ' 道</i></span><span class="sw' + (DR.only ? ' on' : '') + '"></span></button>');
+    h.push('<div class="drinfo">这一轮 <b>' + Math.min(DR.size || n, n) + '</b> 道 · 题库共 ' + QUIZ.length + ' 道' + (DR.only ? '（只算错题）' : '') + '</div>');
+    h.push('<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" data-act="dstart">开始刷题 →</button><button class="btn" data-act="go" data-arg="/quiz">回练习</button></div>');
+    if (!n) h.push('<div class="note" style="margin-top:16px">这一组没有题——换一章，或者关掉「只刷错题」。</div>');
+    return h.join('');
+  }
+  function drillRun() {
+    var q = DR.list[DR.i];
+    var total = DR.list.length;
+    var h = [];
+    h.push('<div class="prog"><span>' + (DR.i + 1) + ' / ' + total + '</span><div class="bar"><i style="width:' + Math.round(DR.i / total * 100) + '%"></i></div><span>' + (DR.done ? '正确率 ' + Math.round(DR.ok / DR.done * 100) + '%' : '') + '</span></div>');
+    h.push('<div class="qbox">');
+    h.push('<div class="qmeta"><span class="tag">' + chapNo(q.ch) + ' · ' + esc(chTitle(q.ch)) + '</span><span class="tag" style="margin-left:6px">' + (DR.only ? '错题' : '刷题') + '</span></div>');
+    h.push('<div class="qstem"><span class="qn">' + (DR.i + 1) + '.</span>' + esc(q.q) + '</div>');
+    h.push('<div id="opts">');
+    (q.opts || []).forEach(function (o, i) {
+      var cls = 'opt';
+      if (DR.answered) {
+        if (i === q.ans) cls += ' right';
+        else if (i === DR.pick) cls += ' wrong';
+        else cls += ' dim';
+      }
+      h.push('<button class="' + cls + '" data-act="dopt" data-arg="' + i + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>');
+    });
+    h.push('</div>');
+    if (DR.answered) {
+      h.push('<div class="fb ' + (DR.lastOk ? 'good' : 'bad') + '"><b>' + (DR.lastOk ? '✔ 对了' : '✗ 错了，记下来') + '</b>' + esc(q.why || '') + '</div>');
+      h.push('<div style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="btn primary" data-act="dnext">' + (DR.i + 1 >= total ? '看结果 →' : '下一题 →') + '</button><span style="font-size:11.5px;color:var(--ink-3)">一秒后自动进入下一题</span></div>');
+    }
+    h.push('</div>');
+    h.push('<div class="note" style="margin-top:20px;display:flex;justify-content:space-between;gap:10px"><span>快捷键 A B C D 选答案</span><button class="btn" data-act="go" data-arg="/quiz" style="height:32px;font-size:12.5px">退出刷题</button></div>');
+    return h.join('');
+  }
+  function drillDone() {
+    var acc = DR.done ? Math.round(DR.ok / DR.done * 100) : 0;
+    var h = [];
+    h.push('<div class="qbox"><div class="empty" style="padding:24px 0"><div class="big">' + (acc >= 80 ? '✓' : '·') + '</div>');
+    h.push('<h3>这一轮刷完了</h3><p>答对 ' + DR.ok + ' / ' + DR.done + '　正确率 ' + acc + '%</p>');
+    h.push('<p style="font-size:13px">' + (DR.wrong.length ? '错的 ' + DR.wrong.length + ' 道已经进错题本，回头只刷它们。' : '全对，这一段可以放下了。') + '</p>');
+    h.push('<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">');
+    if (DR.wrong.length) h.push('<button class="btn primary" data-act="donlystart">只刷这 ' + DR.wrong.length + ' 道错题</button>');
+    h.push('<button class="btn" data-act="dstart">再抽一轮</button>');
+    h.push('<button class="btn" data-act="dstop">回练习</button>');
+    h.push('</div></div></div>');
+    if (DR.wrong.length) {
+      h.push('<div class="sect-h" style="margin-top:26px"><h2>这轮错的题</h2><i></i><span>' + DR.wrong.length + ' 道</span></div>');
+      h.push('<div class="klist">');
+      DR.wrong.forEach(function (id) {
+        var q = BYQUIZ[id]; if (!q) return;
+        h.push('<div class="krow" style="cursor:default"><span class="kn">' + chapNo(q.ch) + '</span><span class="ktx"><span class="kq">' + esc(q.q) + '</span><span class="kt">' + esc((q.opts || [])[q.ans] || '') + '　·　' + esc(q.why || '') + '</span></span></div>');
+      });
+      h.push('</div>');
+    }
+    return h.join('');
+  }
+  function viewDrill() {
+    if (!DR.on) return drillSetup();
+    if (DR.i >= DR.list.length) return drillDone();
+    return drillRun();
   }
 
   /* ---------- 讲解 ---------- */
@@ -550,13 +672,14 @@
     else if (parts[0] === 'k') out = viewCard(parts[1]);
     else if (parts[0] === 'review') out = viewReview();
     else if (parts[0] === 'quiz') out = viewQuiz();
+    else if (parts[0] === 'drill') out = viewDrill();
     else if (parts[0] === 'lecture') out = viewLecture(parts[1]);
     else if (parts[0] === 'crash') out = viewCrash(parts[1]);
     else if (parts[0] === 'ref') out = viewRef();
     else out = viewHome();
     view.innerHTML = out;
     paintTop(); paintTabs(r);
-    document.title = '护理学导论 · ' + ({ home: '读懂考点', review: '今日复习', quiz: '练习', crash: '考前冲刺', lecture: '章末串讲', ref: '速查' }[parts[0]] || '学习站');
+    document.title = '护理学导论 · ' + ({ home: '读懂考点', review: '今日复习', quiz: '练习', crash: '考前冲刺', drill: '刷题模式', lecture: '章末串讲', ref: '速查' }[parts[0]] || '学习站');
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     var cur = ALL.find(function (c) { return r.indexOf('/k/' + c.id) === 0; });
     if (cur) { S.last = { id: cur.id, t: Date.now() }; save(); }
@@ -603,6 +726,32 @@
         return;
       }
 
+      if (act === 'dscope') { DR.scop = arg; render(); return; }
+      if (act === 'dsize') { DR.size = +arg; render(); return; }
+      if (act === 'donly') { DR.only = !DR.only; render(); return; }
+      if (act === 'dstart') { DR.on = true; startDrill(); return; }
+      if (act === 'donlystart') { DR.on = true; DR.only = true; startDrill(); return; }
+      if (act === 'dstop') { DR.on = false; render(); return; }
+      if (act === 'dnext') { nextDrill(); return; }
+      if (act === 'dopt') {
+        if (DR.answered) return;
+        var dq = DR.list[DR.i]; if (!dq) return;
+        var di = +arg;
+        DR.pick = di; DR.answered = true; DR.done++;
+        DR.lastOk = di === dq.ans;
+        if (DR.lastOk) {
+          DR.ok++;
+          if (S.wrong && S.wrong[dq.id]) delete S.wrong[dq.id];
+        } else {
+          DR.wrong.push(dq.id);
+          var pw = (S.wrong && S.wrong[dq.id]) || {};
+          S.wrong[dq.id] = { t: Date.now(), n: (pw.n || 0) + 1 };
+        }
+        bump('q'); save(); render();
+        var tk = ++DR.tick;
+        setTimeout(function () { if (DR.tick === tk) nextDrill(); }, 1100);
+        return;
+      }
       if (act === 'mode') { QZ = { mode: arg, i: 0, answered: false, ok: 0, done: 0, wrong: [], pick: null }; render(); return; }
       if (act === 'restart') { QZ = { mode: QZ.mode, i: 0, answered: false, ok: 0, done: 0, wrong: [], pick: null }; render(); return; }
       if (act === 'requeue') { RQ.built = false; buildQueue(); render(); return; }
@@ -613,7 +762,12 @@
         var idx = +arg, ans = q.ans;
         QZ.pick = idx; QZ.answered = true; QZ.done++;
         QZ.lastOk = idx === ans;
-        if (QZ.lastOk) QZ.ok++; else { QZ.wrong.push(q.id); if (q.ch && BYID['u-' + q.ch + '-01']) {} }
+        if (QZ.lastOk) { QZ.ok++; if (S.wrong[q.id]) delete S.wrong[q.id]; }
+        else {
+          QZ.wrong.push(q.id);
+          var pv = S.wrong[q.id] || {};
+          S.wrong[q.id] = { t: Date.now(), n: (pv.n || 0) + 1 };
+        }
         bump('q'); save();
         render(); return;
       }
@@ -633,7 +787,12 @@
           ok = parts2.some(function (p) { return cand.some(function (c) { var cc = norm(c); return cc && p && (cc.indexOf(p) >= 0 || p.indexOf(cc) >= 0); }); });
         }
         QZ.typed = txt; QZ.answered = true; QZ.lastOk = ok; QZ.done++;
-        if (ok) QZ.ok++; else QZ.wrong.push(q2.id);
+        if (ok) { QZ.ok++; if (S.wrong[q2.id]) delete S.wrong[q2.id]; }
+        else {
+          QZ.wrong.push(q2.id);
+          var pf = S.wrong[q2.id] || {};
+          S.wrong[q2.id] = { t: Date.now(), n: (pf.n || 0) + 1 };
+        }
         bump('q'); save(); render(); return;
       }
       if (act === 'reveal') { QZ.answered = true; QZ.done++; QZ.lastOk = true; QZ.ok++; bump('q'); save(); render(); return; }
@@ -652,6 +811,12 @@
         if (e.key === '1' || e.key === '2' || e.key === '3') { e.preventDefault(); rateCard(id, +e.key - 1); toast('已记录'); render(); }
         if (e.key === 'ArrowRight') { var nx = CHOF[c.ch].cards[c.idx + 1]; if (nx) go('/k/' + nx.id); }
         if (e.key === 'ArrowLeft') { var pv = CHOF[c.ch].cards[c.idx - 1]; if (pv) go('/k/' + pv.id); }
+      }
+      if (r.indexOf('/drill') === 0 && DR.on && !DR.answered && DR.i < DR.list.length) {
+        var k = e.key.toLowerCase();
+        var mi = 'abcd'.indexOf(k);
+        if (mi >= 0) { e.preventDefault(); var btn = document.querySelector('[data-act=dopt][data-arg="' + mi + '"]'); if (btn) btn.click(); return; }
+        if (e.key === 'Enter') { var nb = document.querySelector('[data-act=dnext]'); if (nb) nb.click(); return; }
       }
       if (r.indexOf('/review') === 0) {
         if (e.key === '1' || e.key === '2' || e.key === '3') {

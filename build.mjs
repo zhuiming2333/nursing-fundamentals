@@ -31,9 +31,37 @@ for (const f of walk(path.join(SRC, 'chapters')).filter(f => f.endsWith('.json')
 }
 chapters.sort((a, b) => CHORDER.indexOf(a.id) - CHORDER.indexOf(b.id));
 
+const report0 = [];
+/* 1b. 扩充题库（src/authored/quiz-*.json） */
+const qSeen = new Map();
+quiz.forEach(q => qSeen.set(q.q.replace(/[\s　（）()]/g, ''), q.id));
+const qNext = {};
+quiz.forEach(q => { const m = /-q(\d+)$/.exec(q.id); qNext[q.ch] = Math.max(qNext[q.ch] || 0, m ? +m[1] : 0); });
+const extra = { added: 0, bad: [], dup: [] };
+for (const f of walk(path.join(SRC, 'authored')).filter(f => /^quiz-.*\.json$/.test(f))) {
+  let arr;
+  try { arr = rd(path.join(SRC, 'authored', f)); } catch (e) { report0.push(f + ' 解析失败'); continue; }
+  if (!Array.isArray(arr)) { report0.push(f + ' 不是数组'); continue; }
+  for (const q of arr) {
+    const ch = q.ch;
+    if (!CHORDER.includes(ch)) { extra.bad.push(f + ' 未知章节 ' + ch); continue; }
+    const opts = q.o || q.opts || [];
+    if (!Array.isArray(opts) || opts.length !== 4) { extra.bad.push(ch + ' 选项数不是 4：' + String(q.q).slice(0, 20)); continue; }
+    if (typeof q.a !== 'number' || q.a < 0 || q.a > 3) { extra.bad.push(ch + ' 答案下标非法：' + String(q.q).slice(0, 20)); continue; }
+    if (!q.w || String(q.w).length < 10) { extra.bad.push(ch + ' 缺解析：' + String(q.q).slice(0, 20)); continue; }
+    if (new Set(opts).size !== 4) { extra.bad.push(ch + ' 选项重复：' + String(q.q).slice(0, 20)); continue; }
+    const key = String(q.q).replace(/[\s　（）()]/g, '');
+    if (qSeen.has(key)) { extra.dup.push(String(q.q).slice(0, 24)); continue; }
+    qSeen.set(key, ch);
+    qNext[ch] = (qNext[ch] || 0) + 1;
+    quiz.push({ id: ch + '-q' + qNext[ch], ch, q: q.q, opts, ans: q.a, why: q.w });
+    extra.added++;
+  }
+}
+
 /* 2. 写手产出 */
 const understand = {}, lectures = {};
-const authoredFiles = walk(path.join(SRC, 'authored')).filter(f => f.endsWith('.json'));
+const authoredFiles = walk(path.join(SRC, 'authored')).filter(f => f.endsWith('.json') && !/^quiz-/.test(f));
 const report = { files: [], missing: [], counts: {}, warn: [] };
 for (const f of authoredFiles) {
   const p = path.join(SRC, 'authored', f);
@@ -87,4 +115,7 @@ console.log('已生成 ' + OUT + '  ' + kb + ' KB');
 console.log('章节 ' + chapters.length + ' · 考点卡 ' + ids.size + ' · 选择 ' + quiz.length + ' · 填空 ' + fill.length + ' · 简答 ' + short.length + ' · 讲解 ' + Object.keys(lectures).length + ' · 表 ' + ref.tables.length + ' · 口诀 ' + ref.mnemonics.length);
 if (report.missing.length) console.log('缺失: ' + report.missing.join(' / '));
 if (report.warn.length) { console.log('警告 ' + report.warn.length + ':'); report.warn.slice(0, 40).forEach(w => console.log('  - ' + w)); }
+if (extra.added) console.log('新增题目 ' + extra.added + ' 道');
+if (extra.bad.length) console.log('题目问题 ' + extra.bad.length + ':'); extra.bad.slice(0, 20).forEach(x => console.log('  - ' + x));
+if (extra.dup.length) console.log('重复题干 ' + extra.dup.length + '（已跳过）');
 console.log('产出: ' + report.files.map(f => f.file + '[' + f.chapters.join(',') + '] ' + f.cards + '卡').join(' | '));
