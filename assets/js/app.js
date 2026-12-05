@@ -464,7 +464,7 @@
     h.push('</div>');
     if (DR.answered) {
       h.push('<div class="fb ' + (DR.lastOk ? 'good' : 'bad') + '"><b>' + (DR.lastOk ? '✔ 对了' : '✗ 错了，记下来') + '</b>' + esc(q.why || '') + '</div>');
-      h.push('<div style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="btn primary" data-act="dnext">' + (DR.i + 1 >= total ? '看结果 →' : '下一题 →') + '</button><span style="font-size:11.5px;color:var(--ink-3)">一秒后自动进入下一题</span></div>');
+      h.push('<div style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="btn primary" data-act="dnext">' + (DR.i + 1 >= total ? '看结果 →' : '下一题 →') + '</button><span style="font-size:11.5px;color:var(--ink-3)">看完解析再点「下一题」，或直接按 Enter</span></div>');
     }
     h.push('</div>');
     h.push('<div class="note" style="margin-top:20px;display:flex;justify-content:space-between;gap:10px"><span>快捷键 A B C D 选答案</span><button class="btn" data-act="go" data-arg="/quiz" style="height:32px;font-size:12.5px">退出刷题</button></div>');
@@ -748,8 +748,6 @@
           S.wrong[dq.id] = { t: Date.now(), n: (pw.n || 0) + 1 };
         }
         bump('q'); save(); render();
-        var tk = ++DR.tick;
-        setTimeout(function () { if (DR.tick === tk) nextDrill(); }, 1100);
         return;
       }
       if (act === 'mode') { QZ = { mode: arg, i: 0, answered: false, ok: 0, done: 0, wrong: [], pick: null }; render(); return; }
@@ -811,6 +809,9 @@
         if (e.key === '1' || e.key === '2' || e.key === '3') { e.preventDefault(); rateCard(id, +e.key - 1); toast('已记录'); render(); }
         if (e.key === 'ArrowRight') { var nx = CHOF[c.ch].cards[c.idx + 1]; if (nx) go('/k/' + nx.id); }
         if (e.key === 'ArrowLeft') { var pv = CHOF[c.ch].cards[c.idx - 1]; if (pv) go('/k/' + pv.id); }
+      }
+      if (r.indexOf('/drill') === 0 && DR.on && DR.answered) {
+        if (e.key === 'Enter') { e.preventDefault(); var dn = document.querySelector('[data-act=dnext]'); if (dn) dn.click(); return; }
       }
       if (r.indexOf('/drill') === 0 && DR.on && !DR.answered && DR.i < DR.list.length) {
         var k = e.key.toLowerCase();
