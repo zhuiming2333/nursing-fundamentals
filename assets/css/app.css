@@ -307,6 +307,11 @@ html[data-theme="dark"] .mask{background:rgba(0,0,0,.62)}
 .drinfo b{font-family:var(--serif);font-size:14px;color:var(--accent-ink)}
 @media(max-width:560px){.drillbtn .dt{font-size:12.8px}}
 
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46vh;gap:6px;color:var(--ink-3);font-size:13.5px}
+.loading p{margin:0}
+.loading .lh2{font-size:11.5px;color:var(--ink-3);opacity:.75;margin-top:2px}
+.loading .spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media print{
   .top,.tabs,.foot,.rate,.cardfoot{display:none}
   body{background:#fff}
